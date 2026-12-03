@@ -34,6 +34,9 @@
         h('path', { d: 'M6 8h12l1 12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1L6 8Z' }),
         h('path', { d: 'M9 8V6a3 3 0 0 1 6 0v2' })
       ),
+      compare: h(React.Fragment, null,
+        h('path', { d: 'M6 20V10M12 20V4M18 20v-7' })
+      ),
       heart: h('path', { d: 'M12 20.6s-6.7-4.3-9.2-8.1C1 9.8 1.6 6.1 4.6 4.4a5.2 5.2 0 0 1 7.4 1.3 5.2 5.2 0 0 1 7.4-1.3c3 1.7 3.6 5.4 1.8 8.1-2.5 3.8-9.2 8.1-9.2 8.1Z' }),
       user: h(React.Fragment, null,
         h('circle', { cx: '12', cy: '8', r: '4' }),
@@ -83,6 +86,8 @@
 
     var theme = store.getTheme();
     var favs = store.getFavorites();
+    var compare = store.getCompare();
+    var cartCount = store.getCartCount();
     var profile = store.getProfile();
     var currentPage = props.currentPage || 'home';
 
@@ -110,9 +115,10 @@
             h('img', {
               className: 'brand-link__logo',
               src: 'images/dexter-stencil.png',
-              alt: 'Логотип GOLDAnaBAlKE',
-              width: 44,
-              height: 44
+              alt: '',
+              'aria-hidden': 'true',
+              width: 46,
+              height: 46
             }),
             h('span', { className: 'brand-link__text' },
               h('strong', { className: 'brand-link__name' }, 'GOLDAnaBAlKE'),
@@ -122,7 +128,7 @@
           h('p', { className: 'topbar__info' }, 'пр-т Вернадского, 78 · Ежедневно 09:00–21:00')
         )
       ),
-      h('nav', { className: 'main-navbar', 'aria-label': 'Основная навигация' },
+      h('nav', { className: 'main-navbar', 'aria-label': 'Основная навигация сайта' },
         h('div', { className: 'container main-navbar__inner' },
           h('button', {
             type: 'button',
@@ -164,12 +170,35 @@
 
             h('button', {
               type: 'button',
+              className: 'nav-action-btn',
+              onClick: function () { store.openCompareModal(); },
+              'aria-label': 'Открыть сравнение устройств, выбрано: ' + compare.length,
+              title: 'Сравнение устройств'
+            },
+              h(Icon, { name: 'compare' }),
+              compare.length > 0 ? h('span', { className: 'nav-action-btn__badge nav-action-btn__badge--violet' }, String(compare.length)) : null
+            ),
+
+            h('button', {
+              type: 'button',
               className: 'nav-action-btn nav-action-btn--fav',
               onClick: function () { store.openCabinet('favorites'); },
-              'aria-label': 'Открыть избранные товары, всего: ' + favs.length
+              'aria-label': 'Открыть избранные товары, всего: ' + favs.length,
+              title: 'Избранное'
             },
               h(Icon, { name: 'heart', filled: favs.length > 0 }),
-              h('span', { className: 'nav-action-btn__badge' }, String(favs.length))
+              favs.length > 0 ? h('span', { className: 'nav-action-btn__badge' }, String(favs.length)) : null
+            ),
+
+            h('button', {
+              type: 'button',
+              className: 'nav-action-btn nav-action-btn--cart',
+              onClick: function () { store.openCart(); },
+              'aria-label': 'Открыть корзину покупок, товаров: ' + cartCount,
+              title: 'Корзина'
+            },
+              h(Icon, { name: 'bag' }),
+              cartCount > 0 ? h('span', { className: 'nav-action-btn__badge' }, String(cartCount)) : null
             ),
 
             h('button', {
@@ -194,9 +223,10 @@
             h('img', {
               className: 'footer-logo-row__graphic',
               src: 'images/dexter-stencil.png',
-              alt: 'Логотип GOLDAnaBAlKE',
-              width: 48,
-              height: 48
+              alt: '',
+              'aria-hidden': 'true',
+              width: 50,
+              height: 50
             }),
             h('span', { className: 'footer-logo-row__wordmark' }, 'GOLDAnaBAlKE')
           ),
@@ -208,7 +238,7 @@
           )
         ),
 
-        h('nav', { className: 'footer-col footer-col--nav', 'aria-label': 'Навигация в подвале' },
+        h('nav', { className: 'footer-col footer-col--nav', 'aria-label': 'Разделы магазина в подвале' },
           h('h2', { className: 'footer-heading' }, 'Разделы сайта'),
           h('ul', { className: 'footer-nav-list' },
             h('li', null,
@@ -282,10 +312,6 @@
     );
   }
 
-  /*
-    Виджет чата с консультантом сохранён полностью готовым:
-    отображается автоматически при включении FEATURES.consultantChat = true в js/logic.js
-  */
   function ChatWidget() {
     var store = useVoltStore();
     if (!store.FEATURES.consultantChat) return null;
@@ -320,22 +346,23 @@
         var reply = store.buildConsultantReply(trimmed);
         store.pushChatMessage('bot', reply);
         setIsTyping(false);
-      }, 520);
+      }, 480);
     }
 
     var quickChips = [
+      'Промокоды на скидку',
       'Подобрать клавиатуру',
-      'Самовывоз и доставка',
-      'Гарантия 2 года'
+      'Сравнение моделей',
+      'Самовывоз и гарантия'
     ];
 
-    return h('div', { className: 'chat-widget', 'aria-label': 'Онлайн-консультант' },
-      isOpen ? h('section', {
+    return h('aside', { className: 'chat-widget', 'aria-label': 'Виджет онлайн-консультанта' },
+      isOpen ? h('div', {
         className: 'chat-panel',
         role: 'dialog',
         'aria-label': 'Чат с консультантом GOLDAnaBAlKE'
       },
-        h('header', { className: 'chat-panel__head' },
+        h('div', { className: 'chat-panel__head' },
           h('div', { className: 'chat-panel__agent' },
             h('span', { className: 'chat-panel__avatar', 'aria-hidden': 'true' }, 'АК'),
             h('div', null,
@@ -351,7 +378,7 @@
           }, h(Icon, { name: 'close' }))
         ),
 
-        h('div', { className: 'chat-panel__messages', ref: bodyRef, 'aria-live': 'polite' },
+        h('div', { className: 'chat-panel__messages', ref: bodyRef, tabIndex: 0, 'aria-live': 'polite' },
           messages.map(function (msg) {
             return h('div', {
               key: msg.id,
@@ -435,36 +462,359 @@
     var circumference = 2 * Math.PI * radius;
     var dashOffset = circumference - (state.progress / 100) * circumference;
 
-    return h('button', {
-      type: 'button',
-      className: 'volt-top-capsule' + (state.visible ? ' is-visible' : ''),
-      onClick: function () {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+    return h('aside', { className: 'top-capsule-region', 'aria-label': 'Быстрый возврат к началу страницы' },
+      h('button', {
+        type: 'button',
+        className: 'volt-top-capsule' + (state.visible ? ' is-visible' : ''),
+        onClick: function () {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        'aria-label': 'Вернуться к началу страницы'
       },
-      'aria-label': 'Вернуться к началу страницы'
-    },
-      h('span', { className: 'volt-top-capsule__ring-wrap', 'aria-hidden': 'true' },
-        h('svg', { className: 'volt-top-capsule__ring', viewBox: '0 0 36 36' },
-          h('circle', {
-            className: 'volt-top-capsule__track',
-            cx: '18',
-            cy: '18',
-            r: String(radius)
-          }),
-          h('circle', {
-            className: 'volt-top-capsule__fill',
-            cx: '18',
-            cy: '18',
-            r: String(radius),
-            strokeDasharray: String(circumference),
-            strokeDashoffset: String(dashOffset)
-          })
+        h('span', { className: 'volt-top-capsule__ring-wrap', 'aria-hidden': 'true' },
+          h('svg', { className: 'volt-top-capsule__ring', viewBox: '0 0 36 36' },
+            h('circle', {
+              className: 'volt-top-capsule__track',
+              cx: '18',
+              cy: '18',
+              r: String(radius)
+            }),
+            h('circle', {
+              className: 'volt-top-capsule__fill',
+              cx: '18',
+              cy: '18',
+              r: String(radius),
+              strokeDasharray: String(circumference),
+              strokeDashoffset: String(dashOffset)
+            })
+          ),
+          h(Icon, { name: 'spark', filled: true, className: 'volt-top-capsule__bolt' })
         ),
-        h(Icon, { name: 'spark', filled: true, className: 'volt-top-capsule__bolt' })
-      ),
-      h('span', { className: 'volt-top-capsule__meta' },
-        h('strong', { className: 'volt-top-capsule__title' }, 'Наверх'),
-        h('small', { className: 'volt-top-capsule__pct' }, state.progress + '%')
+        h('span', { className: 'volt-top-capsule__meta' },
+          h('strong', { className: 'volt-top-capsule__title' }, 'Наверх'),
+          h('small', { className: 'volt-top-capsule__pct' }, state.progress + '%')
+        )
+      )
+    );
+  }
+
+  function CartModal() {
+    var store = useVoltStore();
+    var isOpen = store.getUIState().cartOpen;
+    var profile = store.getProfile();
+
+    var _pr = useState('GOLD10');
+    var promoInput = _pr[0];
+    var setPromoInput = _pr[1];
+
+    var _ap = useState('');
+    var appliedPromo = _ap[0];
+    var setAppliedPromo = _ap[1];
+
+    var _ord = useState(null);
+    var placedOrder = _ord[0];
+    var setPlacedOrder = _ord[1];
+
+    useEffect(function () {
+      if (isOpen) setPlacedOrder(null);
+    }, [isOpen]);
+
+    useEffect(function () {
+      function onKey(e) {
+        if (e.key === 'Escape' && isOpen) store.closeCart();
+      }
+      window.addEventListener('keydown', onKey);
+      return function () { window.removeEventListener('keydown', onKey); };
+    }, [isOpen]);
+
+    if (!isOpen) return null;
+
+    var totals = store.calculateCartTotals(appliedPromo);
+
+    return h('div', {
+      className: 'modal-backdrop-layer',
+      onClick: function (e) {
+        if (e.target === e.currentTarget) store.closeCart();
+      }
+    },
+      h('div', {
+        className: 'modal-card modal-card--wide',
+        role: 'dialog',
+        'aria-modal': 'true',
+        'aria-labelledby': 'cartModalTitle'
+      },
+        h('div', { className: 'modal-card__header' },
+          h('h2', { id: 'cartModalTitle', className: 'modal-card__title' }, 'Корзина покупок'),
+          h('button', {
+            type: 'button',
+            className: 'icon-close-btn',
+            onClick: function () { store.closeCart(); },
+            'aria-label': 'Закрыть корзину'
+          }, h(Icon, { name: 'close' }))
+        ),
+
+        placedOrder ? h('div', { className: 'cabinet-section' },
+          h('div', { className: 'status-banner status-banner--success', role: 'status' },
+            'Заказ ' + placedOrder.id + ' на сумму ' + store.formatPrice(placedOrder.total) + ' успешно оформлен! Детали доступны в Личном кабинете.'
+          ),
+          h('div', { className: 'modal-actions-row' },
+            h('button', {
+              type: 'button',
+              className: 'btn-volt btn-volt--outline',
+              onClick: function () { store.openCabinet('orders'); }
+            }, 'Перейти в Мои заказы'),
+            h('button', {
+              type: 'button',
+              className: 'btn-volt btn-volt--primary',
+              onClick: function () { store.closeCart(); }
+            }, 'Продолжить покупки')
+          )
+        ) : totals.items.length === 0 ? h('div', { className: 'empty-state-box' },
+          h('p', null, 'Ваша корзина пока пуста. Добавьте устройства из каталога или соберите сетап со скидкой!'),
+          h('a', { className: 'btn-volt btn-volt--primary', href: 'catalog.html' }, 'Открыть каталог')
+        ) : h('div', { className: 'cabinet-section' },
+          h('div', { className: 'cabinet-list' },
+            totals.items.map(function (row) {
+              var p = row.product;
+              return h('div', { key: p.id, className: 'cabinet-item' },
+                h('img', {
+                  className: 'cabinet-item__img',
+                  src: 'images/' + p.imageBase + '-480.jpg',
+                  alt: p.name,
+                  width: 84,
+                  height: 58
+                }),
+                h('div', { className: 'cabinet-item__info' },
+                  h('a', { className: 'cabinet-item__title', href: 'product.html?id=' + p.id }, p.name),
+                  h('p', { className: 'cabinet-item__meta' }, store.formatPrice(p.price) + ' за шт.')
+                ),
+                h('div', { className: 'qty-stepper', role: 'group', 'aria-label': 'Количество ' + p.shortName },
+                  h('button', {
+                    type: 'button',
+                    className: 'qty-stepper__btn',
+                    'aria-label': 'Уменьшить количество',
+                    onClick: function () { store.updateCartQty(p.id, -1); }
+                  }, '−'),
+                  h('span', { className: 'qty-stepper__val' }, String(row.qty)),
+                  h('button', {
+                    type: 'button',
+                    className: 'qty-stepper__btn',
+                    'aria-label': 'Увеличить количество',
+                    onClick: function () { store.updateCartQty(p.id, 1); }
+                  }, '+')
+                ),
+                h('strong', { className: 'cart-line-sum' }, store.formatPrice(row.lineTotal)),
+                h('button', {
+                  type: 'button',
+                  className: 'icon-close-btn',
+                  'aria-label': 'Удалить ' + p.shortName + ' из корзины',
+                  onClick: function () { store.removeFromCart(p.id); }
+                }, h(Icon, { name: 'close' }))
+              );
+            })
+          ),
+
+          store.FEATURES.promoCodes ? h('div', { className: 'field-box' },
+            h('label', { className: 'field-label', htmlFor: 'cartPromoField' }, 'Промокод на скидку'),
+            h('div', { className: 'promo-inline-row' },
+              h('input', {
+                id: 'cartPromoField',
+                className: 'field-input',
+                type: 'text',
+                value: promoInput,
+                onChange: function (e) { setPromoInput(e.target.value); },
+                placeholder: 'GOLD10, TECH15 или SETUP3000'
+              }),
+              h('button', {
+                type: 'button',
+                className: 'btn-volt btn-volt--outline',
+                onClick: function () { setAppliedPromo(promoInput); }
+              }, 'Применить')
+            ),
+            h('small', { className: 'promo-hint', 'aria-live': 'polite' },
+              totals.promoApplied
+                ? 'Применён промокод: ' + totals.promoApplied.label
+                : 'Рабочие промокоды: GOLD10 (−10%), TECH15 (−15%), SETUP3000 (−3 000 ₽)'
+            )
+          ) : null,
+
+          h('div', { className: 'calc-box' },
+            h('div', { className: 'calc-box__row' },
+              h('span', null, 'Сумма товаров:'),
+              h('strong', null, store.formatPrice(totals.subtotal))
+            ),
+            totals.bundleApplied ? h('div', { className: 'calc-box__row calc-box__row--discount' },
+              h('span', null, 'Выгода за комплект (2+ позиции):'),
+              h('strong', null, 'активна (−10%)')
+            ) : null,
+            totals.discount > 0 ? h('div', { className: 'calc-box__row calc-box__row--discount' },
+              h('span', null, 'Общая скидка:'),
+              h('strong', null, '−' + store.formatPrice(totals.discount))
+            ) : null,
+            h('div', { className: 'calc-box__total' },
+              h('span', null, 'Итого к оплате:'),
+              h('strong', { className: 'calc-box__sum' }, store.formatPrice(totals.total))
+            )
+          ),
+
+          h('div', { className: 'modal-actions-row' },
+            h('button', {
+              type: 'button',
+              className: 'btn-volt btn-volt--ghost',
+              onClick: function () { store.clearCart(); }
+            }, 'Очистить корзину'),
+            h('button', {
+              type: 'button',
+              className: 'btn-volt btn-volt--primary',
+              onClick: function () {
+                var names = totals.items.map(function (it) { return it.product.shortName; }).join(' + ');
+                var totalQty = totals.items.reduce(function (s, it) { return s + it.qty; }, 0);
+                var ord = store.addOrder({
+                  productName: names + ' (' + (profile.name || 'Покупатель') + ')',
+                  quantity: totalQty,
+                  total: totals.total
+                });
+                store.clearCart();
+                setPlacedOrder(ord);
+              }
+            }, 'Оформить заказ')
+          )
+        )
+      )
+    );
+  }
+
+  function CompareModal() {
+    var store = useVoltStore();
+    var isOpen = store.getUIState().compareOpen;
+    var compareIds = store.getCompare();
+    var _diff = useState(false);
+    var onlyDiff = _diff[0];
+    var setOnlyDiff = _diff[1];
+
+    useEffect(function () {
+      function onKey(e) {
+        if (e.key === 'Escape' && isOpen) store.closeCompareModal();
+      }
+      window.addEventListener('keydown', onKey);
+      return function () { window.removeEventListener('keydown', onKey); };
+    }, [isOpen]);
+
+    if (!isOpen) return null;
+
+    var items = compareIds.map(function (id) { return store.getProductById(id); }).filter(Boolean);
+
+    var compareRows = [
+      { label: 'Категория', getter: function (p) { return p.categoryLabel; } },
+      { label: 'Стоимость', getter: function (p) { return store.formatPrice(p.price); } },
+      { label: 'Оценка покупателей', getter: function (p) { return '★ ' + p.rating + ' / 5,0'; } },
+      { label: 'Интерфейс подключения', getter: function (p) { return p.connection || 'USB-C'; } },
+      { label: 'Масса и корпус', getter: function (p) { return p.weight || 'Стандартный'; } },
+      { label: 'Гарантия магазина', getter: function (p) { return p.warranty; } },
+      { label: 'Наличие', getter: function (p) { return p.inStock ? 'В наличии сегодня' : 'Под заказ'; } }
+    ];
+
+    var visibleRows = compareRows.filter(function (row) {
+      if (!onlyDiff || items.length < 2) return true;
+      var firstVal = row.getter(items[0]);
+      return items.some(function (p) { return row.getter(p) !== firstVal; });
+    });
+
+    return h('div', {
+      className: 'modal-backdrop-layer',
+      onClick: function (e) {
+        if (e.target === e.currentTarget) store.closeCompareModal();
+      }
+    },
+      h('div', {
+        className: 'modal-card modal-card--xl',
+        role: 'dialog',
+        'aria-modal': 'true',
+        'aria-labelledby': 'compareModalTitle'
+      },
+        h('div', { className: 'modal-card__header' },
+          h('div', null,
+            h('h2', { id: 'compareModalTitle', className: 'modal-card__title' }, 'Сравнение характеристик устройств'),
+            h('p', { className: 'muted-note' }, 'Можно сопоставить до 3 моделей бок-о-бок.')
+          ),
+          h('button', {
+            type: 'button',
+            className: 'icon-close-btn',
+            onClick: function () { store.closeCompareModal(); },
+            'aria-label': 'Закрыть окно сравнения'
+          }, h(Icon, { name: 'close' }))
+        ),
+
+        items.length === 0 ? h('div', { className: 'empty-state-box' },
+          h('p', null, 'Список сравнения пуст. Нажмите кнопку со значком диаграммы на карточках товаров!'),
+          h('a', { className: 'btn-volt btn-volt--primary', href: 'catalog.html' }, 'Перейти в каталог')
+        ) : h('div', { className: 'cabinet-section' },
+          h('div', { className: 'compare-toolbar' },
+            h('label', { className: 'check-row' },
+              h('input', {
+                type: 'checkbox',
+                checked: onlyDiff,
+                onChange: function (e) { setOnlyDiff(e.target.checked); }
+              }),
+              h('span', null, 'Показать только различающиеся параметры')
+            ),
+            h('button', {
+              type: 'button',
+              className: 'btn-volt btn-volt--ghost btn-volt--sm',
+              onClick: function () { store.clearCompare(); }
+            }, 'Очистить список')
+          ),
+
+          h('div', { className: 'table-wrapper', tabIndex: 0, 'aria-label': 'Таблица сравнения моделей' },
+            h('table', { className: 'product-table compare-table' },
+              h('thead', null,
+                h('tr', null,
+                  h('th', { scope: 'col' }, 'Параметр'),
+                  items.map(function (p) {
+                    return h('th', { key: p.id, scope: 'col' },
+                      h('div', { className: 'compare-col-head' },
+                        h('img', {
+                          src: 'images/' + p.imageBase + '-480.jpg',
+                          alt: p.name,
+                          width: 110,
+                          height: 74
+                        }),
+                        h('a', { href: 'product.html?id=' + p.id }, p.shortName),
+                        h('div', { className: 'compare-col-head__btns' },
+                          p.inStock ? h('button', {
+                            type: 'button',
+                            className: 'btn-volt btn-volt--primary btn-volt--sm',
+                            onClick: function () {
+                              store.addToCart(p.id, 1);
+                              store.openCart();
+                            }
+                          }, 'В корзину') : null,
+                          h('button', {
+                            type: 'button',
+                            className: 'btn-volt btn-volt--ghost btn-volt--sm',
+                            onClick: function () { store.toggleCompare(p.id); }
+                          }, 'Убрать')
+                        )
+                      )
+                    );
+                  })
+                )
+              ),
+              h('tbody', null,
+                visibleRows.map(function (row) {
+                  var first = row.getter(items[0]);
+                  var hasDiff = items.length > 1 && items.some(function (p) { return row.getter(p) !== first; });
+                  return h('tr', { key: row.label, className: hasDiff ? 'compare-row--diff' : '' },
+                    h('th', { scope: 'row' }, row.label),
+                    items.map(function (p) {
+                      return h('td', { key: p.id }, row.getter(p));
+                    })
+                  );
+                })
+              )
+            )
+          )
+        )
       )
     );
   }
@@ -633,10 +983,14 @@
                   h('p', { className: 'cabinet-item__meta' }, store.formatPrice(item.price))
                 ),
                 h('div', { className: 'cabinet-item__actions' },
-                  h('a', {
+                  item.inStock ? h('button', {
+                    type: 'button',
                     className: 'btn-volt btn-volt--primary btn-volt--sm',
-                    href: 'order.html?product=' + item.id
-                  }, 'Заказать'),
+                    onClick: function () {
+                      store.addToCart(item.id, 1);
+                      store.openCart();
+                    }
+                  }, 'В корзину') : null,
                   h('button', {
                     type: 'button',
                     className: 'btn-volt btn-volt--ghost btn-volt--sm',
@@ -806,6 +1160,8 @@
     return h(React.Fragment, null,
       h(ChatWidget, null),
       h(StylizedTopButton, null),
+      h(CartModal, null),
+      h(CompareModal, null),
       h(CabinetModal, null),
       h(QuickOrderModal, null)
     );

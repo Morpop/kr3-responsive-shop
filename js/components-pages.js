@@ -13,13 +13,16 @@
     var item = props.item;
     var store = props.store;
     var isFav = store.getFavorites().indexOf(item.id) >= 0;
+    var isComp = store.getCompare().indexOf(item.id) >= 0;
+    var inCartEntry = store.getCart().find(function (c) { return c.productId === item.id; });
 
     return h('article', {
       className: 'device-card' + (!item.inStock ? ' device-card--out' : '')
     },
       h('a', {
         className: 'device-card__media',
-        href: 'product.html?id=' + item.id
+        href: 'product.html?id=' + item.id,
+        'aria-label': 'Открыть страницу товара ' + item.name
       },
         h('img', {
           className: 'device-card__img',
@@ -36,13 +39,24 @@
       h('div', { className: 'device-card__body' },
         h('div', { className: 'device-card__top' },
           h('span', { className: 'badge-pill badge-pill--' + item.badgeTone }, item.badge),
-          h('button', {
-            type: 'button',
-            className: 'fav-heart-btn' + (isFav ? ' is-active' : ''),
-            'aria-pressed': String(isFav),
-            'aria-label': (isFav ? 'Убрать из избранного: ' : 'Добавить в избранное: ') + item.name,
-            onClick: function () { store.toggleFavorite(item.id); }
-          }, h(Icon, { name: 'heart', filled: isFav }))
+          h('div', { className: 'card-mini-tools' },
+            h('button', {
+              type: 'button',
+              className: 'fav-heart-btn' + (isComp ? ' is-compare-active' : ''),
+              'aria-pressed': String(isComp),
+              'aria-label': (isComp ? 'Убрать из сравнения: ' : 'Добавить к сравнению: ') + item.name,
+              title: 'Сравнить характеристики',
+              onClick: function () { store.toggleCompare(item.id); }
+            }, h(Icon, { name: 'compare' })),
+            h('button', {
+              type: 'button',
+              className: 'fav-heart-btn' + (isFav ? ' is-active' : ''),
+              'aria-pressed': String(isFav),
+              'aria-label': (isFav ? 'Убрать из избранного: ' : 'Добавить в избранное: ') + item.name,
+              title: 'В избранное',
+              onClick: function () { store.toggleFavorite(item.id); }
+            }, h(Icon, { name: 'heart', filled: isFav }))
+          )
         ),
 
         h('p', { className: 'device-card__cat' }, item.categoryLabel + ' · ★ ' + item.rating),
@@ -60,12 +74,14 @@
           h('a', {
             className: 'btn-volt btn-volt--outline btn-volt--sm',
             href: 'product.html?id=' + item.id
-          }, 'Характеристики'),
+          }, 'Подробнее'),
           item.inStock ? h('button', {
             type: 'button',
             className: 'btn-volt btn-volt--primary btn-volt--sm',
-            onClick: function () { store.openQuickOrder(item.id); }
-          }, 'Заказать') : h('button', {
+            onClick: function () {
+              store.addToCart(item.id, 1);
+            }
+          }, inCartEntry ? 'В корзине (' + inCartEntry.qty + ')' : 'В корзину') : h('button', {
             type: 'button',
             className: 'btn-volt btn-volt--disabled btn-volt--sm',
             disabled: true
@@ -79,7 +95,7 @@
     var store = useVoltStore();
     var items = store.PRODUCTS;
     var trackRef = useRef(null);
-    var dragState = useRef({ active: false, startX: 0, scrollStart: 0, moved: false });
+    var dragState = useRef({ active: false, startX: 0, scrollStart: 0 });
     var _idx = useState(0);
     var activeIndex = _idx[0];
     var setActiveIndex = _idx[1];
@@ -133,28 +149,24 @@
       h('div', {
         className: 'featured-slider__track',
         ref: trackRef,
+        tabIndex: 0,
+        'aria-label': 'Список популярных устройств с горизонтальной прокруткой',
         onScroll: updateActiveFromScroll,
         onMouseDown: function (e) {
           if (e.target.closest('a, button')) return;
           dragState.current = {
             active: true,
             startX: e.pageX,
-            scrollStart: trackRef.current.scrollLeft,
-            moved: false
+            scrollStart: trackRef.current.scrollLeft
           };
         },
         onMouseMove: function (e) {
           if (!dragState.current.active || !trackRef.current) return;
           var dx = e.pageX - dragState.current.startX;
-          if (Math.abs(dx) > 5) dragState.current.moved = true;
           trackRef.current.scrollLeft = dragState.current.scrollStart - dx;
         },
-        onMouseUp: function () {
-          dragState.current.active = false;
-        },
-        onMouseLeave: function () {
-          dragState.current.active = false;
-        }
+        onMouseUp: function () { dragState.current.active = false; },
+        onMouseLeave: function () { dragState.current.active = false; }
       },
         items.map(function (item) {
           return h('div', { key: item.id, className: 'featured-slider__slide' },
@@ -164,13 +176,13 @@
       ),
 
       h('div', { className: 'featured-slider__bar' },
-        h('div', { className: 'carousel-dots', role: 'tablist', 'aria-label': 'Навигация по слайдам' },
+        h('div', { className: 'carousel-dots', role: 'group', 'aria-label': 'Точки навигации по слайдам' },
           items.map(function (item, idx) {
             return h('button', {
               key: item.id,
               type: 'button',
               className: 'carousel-dot' + (idx === activeIndex ? ' is-active' : ''),
-              'aria-label': 'Показать ' + item.shortName,
+              'aria-label': 'Показать слайд: ' + item.shortName,
               onClick: function () { scrollToCard(idx); }
             });
           })
@@ -180,14 +192,233 @@
             type: 'button',
             className: 'slider-step-btn',
             onClick: function () { scrollByStep(-1); },
-            'aria-label': 'Листать влево'
+            'aria-label': 'Листать карточки влево'
           }, '←'),
           h('button', {
             type: 'button',
             className: 'slider-step-btn slider-step-btn--primary',
             onClick: function () { scrollByStep(1); },
-            'aria-label': 'Листать вправо'
+            'aria-label': 'Листать карточки вправо'
           }, '→')
+        )
+      )
+    );
+  }
+
+  function SetupBuilderApp() {
+    var store = useVoltStore();
+    var _in = useState('keyboard');
+    var inputDev = _in[0];
+    var setInputDev = _in[1];
+
+    var _au = useState('headset');
+    var audioDev = _au[0];
+    var setAudioDev = _au[1];
+
+    var _sc = useState('monitor');
+    var screenDev = _sc[0];
+    var setScreenDev = _sc[1];
+
+    var selectedIds = [inputDev, audioDev, screenDev].filter(function (id) { return id !== 'none'; });
+    var selectedProducts = selectedIds.map(function (id) { return store.getProductById(id); }).filter(Boolean);
+    var rawSum = selectedProducts.reduce(function (s, p) { return s + p.price; }, 0);
+    var discount = selectedProducts.length >= 2 ? Math.round(rawSum * 0.10) : 0;
+    var finalSum = rawSum - discount;
+
+    return h('div', { className: 'surface-card setup-builder' },
+      h('div', { className: 'setup-builder__grid' },
+        h('div', { className: 'setup-builder__slots' },
+          h('div', { className: 'field-box' },
+            h('label', { className: 'field-label', htmlFor: 'slotInputDev' }, '1. Периферия ввода'),
+            h('select', {
+              id: 'slotInputDev',
+              className: 'field-input',
+              value: inputDev,
+              onChange: function (e) { setInputDev(e.target.value); }
+            },
+              h('option', { value: 'keyboard' }, 'Клавиатура Key Pro 75% — 8 900 ₽'),
+              h('option', { value: 'mouse' }, 'Мышь Pulse Air Wireless — 5 400 ₽')
+            )
+          ),
+
+          h('div', { className: 'field-box' },
+            h('label', { className: 'field-label', htmlFor: 'slotAudioDev' }, '2. Аудио и стриминг'),
+            h('select', {
+              id: 'slotAudioDev',
+              className: 'field-input',
+              value: audioDev,
+              onChange: function (e) { setAudioDev(e.target.value); }
+            },
+              h('option', { value: 'headset' }, 'Наушники Studio ANC Max — 11 900 ₽'),
+              h('option', { value: 'mic' }, 'Микрофон Broadcast Cast — 13 400 ₽'),
+              h('option', { value: 'none' }, 'Не добавлять аудио')
+            )
+          ),
+
+          h('div', { className: 'field-box' },
+            h('label', { className: 'field-label', htmlFor: 'slotScreenDev' }, '3. Экран рабочей станции'),
+            h('select', {
+              id: 'slotScreenDev',
+              className: 'field-input',
+              value: screenDev,
+              onChange: function (e) { setScreenDev(e.target.value); }
+            },
+              h('option', { value: 'monitor' }, 'Монитор 27" Clarity 4K USB-C — 34 900 ₽'),
+              h('option', { value: 'none' }, 'Без монитора')
+            )
+          ),
+
+          h('div', { className: 'setup-thumbs-row' },
+            selectedProducts.map(function (p) {
+              return h('div', { key: p.id, className: 'setup-thumb-chip' },
+                h('img', {
+                  src: 'images/' + p.imageBase + '-480.jpg',
+                  alt: p.shortName,
+                  width: 64,
+                  height: 44
+                }),
+                h('span', null, p.shortName)
+              );
+            })
+          )
+        ),
+
+        h('div', { className: 'calc-box setup-builder__summary' },
+          h('span', { className: 'badge-pill badge-pill--amber' }, 'Конфигуратор комплекта −10%'),
+          h('h3', { className: 'setup-builder__title' }, 'Ваша сборка (' + selectedProducts.length + ' устр.)'),
+          h('div', { className: 'calc-box__row' },
+            h('span', null, 'По отдельности:'),
+            h('s', null, store.formatPrice(rawSum))
+          ),
+          h('div', { className: 'calc-box__row calc-box__row--discount' },
+            h('span', null, 'Экономия за комплект:'),
+            h('strong', null, '−' + store.formatPrice(discount))
+          ),
+          h('div', { className: 'calc-box__total' },
+            h('span', null, 'Цена сетапа:'),
+            h('strong', { className: 'calc-box__sum' }, store.formatPrice(finalSum))
+          ),
+          h('button', {
+            type: 'button',
+            className: 'btn-volt btn-volt--light btn-volt--full',
+            onClick: function () {
+              store.addBundleToCart(selectedIds);
+            }
+          }, 'Добавить весь сетап в корзину')
+        )
+      )
+    );
+  }
+
+  function DeviceQuizApp() {
+    var store = useVoltStore();
+    var _open = useState(false);
+    var expanded = _open[0];
+    var setExpanded = _open[1];
+
+    var _step = useState(0);
+    var step = _step[0];
+    var setStep = _step[1];
+
+    var _ans = useState({ goal: 'work', format: 'wireless', budget: 'any' });
+    var answers = _ans[0];
+    var setAnswers = _ans[1];
+
+    var questions = [
+      {
+        key: 'goal',
+        title: 'Шаг 1 из 3: Для каких задач подбираете технику?',
+        options: [
+          { value: 'work', label: 'Работа, код и тексты', desc: 'Тихий ход клавиш, чёткие шрифты и комфорт на весь день' },
+          { value: 'gaming', label: 'Игры и минимальный отклик', desc: 'Сенсор 1000 Гц, малый вес и мгновенная реакция' },
+          { value: 'audio', label: 'Звонки, музыка и стриминг', desc: 'Чистый голос без эха и активное шумоподавление' }
+        ]
+      },
+      {
+        key: 'format',
+        title: 'Шаг 2 из 3: Какой формат вам ближе?',
+        options: [
+          { value: 'wireless', label: 'Беспроводная свобода', desc: 'Минимум проводов на столе, Bluetooth и радиоканал' },
+          { value: 'studio', label: 'Стационарный максимум', desc: 'Студийное подключение XLR / USB-C 90 Вт без компромиссов' }
+        ]
+      },
+      {
+        key: 'budget',
+        title: 'Шаг 3 из 3: Комфортный бюджет на устройство?',
+        options: [
+          { value: 'low', label: 'До 10 000 ₽', desc: 'Оптимальные хиты в компактном бюджете' },
+          { value: 'mid', label: 'До 20 000 ₽', desc: 'Продвинутый уровень для работы и звука' },
+          { value: 'any', label: 'Любой бюджет', desc: 'Покажите лучшие флагманские решения' }
+        ]
+      }
+    ];
+
+    var recs = useMemo(function () {
+      return store.recommendByQuiz(answers);
+    }, [answers.goal, answers.format, answers.budget]);
+
+    if (!expanded) {
+      return h('div', { className: 'quiz-banner' },
+        h('div', null,
+          h('span', { className: 'eyebrow-tag' }, 'Интерактивный подборщик'),
+          h('h2', { className: 'section-h3' }, 'Не знаете, что выбрать? Подберём девайс за 3 вопроса'),
+          h('p', { className: 'muted-note' }, 'Ответьте на три коротких вопроса о задачах и бюджете — алгоритм покажет подходящие модели.')
+        ),
+        h('button', {
+          type: 'button',
+          className: 'btn-volt btn-volt--primary',
+          onClick: function () {
+            setStep(0);
+            setExpanded(true);
+          }
+        }, 'Запустить подбор')
+      );
+    }
+
+    var currentQ = questions[step];
+
+    return h('div', { className: 'surface-card quiz-card', id: 'quiz' },
+      h('div', { className: 'modal-card__header' },
+        h('div', null,
+          h('span', { className: 'eyebrow-tag' }, 'Персональный подбор техники'),
+          h('h2', { className: 'section-h3' }, step < 3 ? currentQ.title : 'Готово! Лучшие модели под ваши ответы')
+        ),
+        h('button', {
+          type: 'button',
+          className: 'btn-volt btn-volt--ghost btn-volt--sm',
+          onClick: function () { setExpanded(false); }
+        }, 'Свернуть')
+      ),
+
+      step < 3 ? h('div', { className: 'quiz-options-grid' },
+        currentQ.options.map(function (opt) {
+          return h('button', {
+            key: opt.value,
+            type: 'button',
+            className: 'quiz-option-btn',
+            onClick: function () {
+              var nextAns = Object.assign({}, answers);
+              nextAns[currentQ.key] = opt.value;
+              setAnswers(nextAns);
+              setStep(step + 1);
+            }
+          },
+            h('strong', null, opt.label),
+            h('span', null, opt.desc)
+          );
+        })
+      ) : h('div', { className: 'cabinet-section' },
+        h('div', { className: 'quiz-results-grid' },
+          recs.map(function (item) {
+            return h(ProductCard, { key: item.id, item: item, store: store });
+          })
+        ),
+        h('div', { className: 'modal-actions-row' },
+          h('button', {
+            type: 'button',
+            className: 'btn-volt btn-volt--outline',
+            onClick: function () { setStep(0); }
+          }, 'Пройти подбор заново')
         )
       )
     );
@@ -226,6 +457,7 @@
     }, []);
 
     var favorites = store.getFavorites();
+    var compare = store.getCompare();
 
     var filtered = useMemo(function () {
       var q = search.trim().toLowerCase();
@@ -271,6 +503,8 @@
     ];
 
     return h('div', { className: 'catalog-shell' },
+      h(DeviceQuizApp, null),
+
       h('div', { className: 'catalog-top-controls' },
         h('div', { className: 'filter-pills', role: 'group', 'aria-label': 'Категории каталога' },
           tabs.map(function (t) {
@@ -282,7 +516,12 @@
               'aria-pressed': String(active),
               onClick: function () { setCategory(t.id); }
             }, t.label);
-          })
+          }),
+          compare.length > 0 ? h('button', {
+            type: 'button',
+            className: 'filter-pill filter-pill--accent',
+            onClick: function () { store.openCompareModal(); }
+          }, 'Сравнить выбранные (' + compare.length + ')') : null
         ),
 
         h('div', { className: 'search-sort-bar' },
@@ -314,7 +553,7 @@
       ),
 
       h('div', { className: 'catalog-layout' },
-        h('aside', { className: 'catalog-filters', 'aria-label': 'Параметры подбора' },
+        h('div', { className: 'catalog-filters', role: 'region', 'aria-label': 'Параметры подбора' },
           h('h2', { className: 'catalog-filters__title' }, 'Фильтр параметров'),
           h('div', { className: 'filters-stack' },
             h('div', { className: 'field-box' },
@@ -393,6 +632,7 @@
 
     var product = store.getProductById(productId) || store.PRODUCTS[0];
     var isFav = store.getFavorites().indexOf(product.id) >= 0;
+    var isComp = store.getCompare().indexOf(product.id) >= 0;
     var checklist = store.getChecklist();
 
     var completedCount = store.CHECKLIST_ITEMS.filter(function (c) {
@@ -444,13 +684,22 @@
         h('div', { className: 'product-summary-panel' },
           h('div', { className: 'device-card__top' },
             h('span', { className: 'badge-pill badge-pill--' + product.badgeTone }, product.badge),
-            h('button', {
-              type: 'button',
-              className: 'fav-heart-btn' + (isFav ? ' is-active' : ''),
-              'aria-pressed': String(isFav),
-              'aria-label': isFav ? 'Убрать товар из избранного' : 'Добавить товар в избранное',
-              onClick: function () { store.toggleFavorite(product.id); }
-            }, h(Icon, { name: 'heart', filled: isFav }))
+            h('div', { className: 'card-mini-tools' },
+              h('button', {
+                type: 'button',
+                className: 'fav-heart-btn' + (isComp ? ' is-compare-active' : ''),
+                'aria-pressed': String(isComp),
+                'aria-label': isComp ? 'Убрать из сравнения' : 'Добавить к сравнению',
+                onClick: function () { store.toggleCompare(product.id); }
+              }, h(Icon, { name: 'compare' })),
+              h('button', {
+                type: 'button',
+                className: 'fav-heart-btn' + (isFav ? ' is-active' : ''),
+                'aria-pressed': String(isFav),
+                'aria-label': isFav ? 'Убрать товар из избранного' : 'Добавить товар в избранное',
+                onClick: function () { store.toggleFavorite(product.id); }
+              }, h(Icon, { name: 'heart', filled: isFav }))
+            )
           ),
           h('h1', { className: 'page-h1' }, product.name),
           h('p', { className: 'lead-paragraph' }, product.description),
@@ -482,13 +731,16 @@
             h('div', { className: 'product-buy-bar__btns' },
               product.inStock ? h('button', {
                 type: 'button',
-                className: 'btn-volt btn-volt--outline',
-                onClick: function () { store.openQuickOrder(product.id); }
-              }, 'Заказ в 1 клик') : null,
-              h('a', {
                 className: 'btn-volt btn-volt--primary',
+                onClick: function () {
+                  store.addToCart(product.id, 1);
+                  store.openCart();
+                }
+              }, 'Добавить в корзину') : null,
+              h('a', {
+                className: 'btn-volt btn-volt--outline',
                 href: 'order.html?product=' + product.id
-              }, 'Оформить с опциями')
+              }, 'Калькулятор заказа')
             )
           )
         )
@@ -496,7 +748,7 @@
 
       h('section', { className: 'surface-card' },
         h('h2', { className: 'section-h2' }, 'Технические характеристики'),
-        h('div', { className: 'table-wrapper' },
+        h('div', { className: 'table-wrapper', tabIndex: 0, 'aria-label': 'Таблица характеристик устройства' },
           h('table', { className: 'product-table' },
             h('caption', { className: 'visually-hidden' }, 'Подробные характеристики устройства ' + product.name),
             h('thead', null,
@@ -580,6 +832,14 @@
     var customSetup = _cs[0];
     var setCustomSetup = _cs[1];
 
+    var _pr = useState('GOLD10');
+    var promoInput = _pr[0];
+    var setPromoInput = _pr[1];
+
+    var _ap = useState('GOLD10');
+    var appliedPromo = _ap[0];
+    var setAppliedPromo = _ap[1];
+
     var _name = useState(profile.name || '');
     var name = _name[0];
     var setName = _name[1];
@@ -613,7 +873,8 @@
       quantity: quantity,
       deliveryMethod: deliveryMethod,
       warrantyPlus: warrantyPlus,
-      customSetup: customSetup
+      customSetup: customSetup,
+      promoCode: appliedPromo
     });
 
     return h('div', { className: 'order-two-col' },
@@ -621,16 +882,26 @@
         h('span', { className: 'eyebrow-tag' }, 'Онлайн-оформление покупки'),
         h('h1', { className: 'page-h1' }, 'Оформление и калькулятор заказа'),
         h('p', { className: 'lead-paragraph' },
-          'Выберите устройство, способ получения и сервисные опции. Стоимость рассчитывается автоматически, а готовый заказ сразу сохранится в вашем Личном кабинете.'
+          'Выберите устройство, способ получения, сервисные опции и промокод. Итоговая сумма пересчитывается мгновенно, а заказ сохраняется в Личном кабинете.'
         ),
+        store.FEATURES.promoCodes ? h('div', { className: 'highlight-callout' },
+          h('strong', null, 'Доступные промокоды: '),
+          h('code', null, 'GOLD10'),
+          ' (−10%), ',
+          h('code', null, 'TECH15'),
+          ' (−15%) и ',
+          h('code', null, 'SETUP3000'),
+          ' (−3 000 ₽).'
+        ) : null,
         h('div', { className: 'surface-card order-contact-card' },
           h('h2', { className: 'section-h3' }, 'Флагманский магазин и выдача заказов'),
           h('p', null, 'г. Москва, проспект Вернадского, 78'),
           h('p', null, 'Телефон: +7 (495) 215-07-78 · Ежедневно 09:00–21:00'),
-          h('a', {
+          h('button', {
+            type: 'button',
             className: 'btn-volt btn-volt--outline btn-volt--sm',
-            href: 'contacts.html'
-          }, 'Посмотреть схему проезда')
+            onClick: function () { store.setChatOpen(true); }
+          }, 'Задать вопрос консультанту')
         )
       ),
 
@@ -765,6 +1036,30 @@
           )
         ),
 
+        store.FEATURES.promoCodes ? h('div', { className: 'order-form__field order-form__field--wide' },
+          h('label', { className: 'field-label', htmlFor: 'ordPromoInput' }, 'Промокод на скидку'),
+          h('div', { className: 'promo-inline-row' },
+            h('input', {
+              id: 'ordPromoInput',
+              className: 'field-input order-form__input',
+              type: 'text',
+              value: promoInput,
+              onChange: function (e) { setPromoInput(e.target.value); },
+              placeholder: 'Введите GOLD10, TECH15 или SETUP3000'
+            }),
+            h('button', {
+              type: 'button',
+              className: 'btn-volt btn-volt--outline',
+              onClick: function () { setAppliedPromo(promoInput); }
+            }, 'Применить')
+          ),
+          h('small', { className: 'promo-hint', 'aria-live': 'polite' },
+            calc.promoApplied
+              ? 'Активен промокод: ' + calc.promoApplied.label
+              : 'Доступные коды: GOLD10, TECH15, SETUP3000'
+          )
+        ) : null,
+
         h('div', { className: 'order-form__field order-form__field--wide' },
           h('div', { className: 'calc-box', 'aria-live': 'polite' },
             h('div', { className: 'calc-box__row' },
@@ -776,7 +1071,7 @@
               h('strong', null, '+' + store.formatPrice(calc.addons))
             ),
             calc.discount > 0 ? h('div', { className: 'calc-box__row calc-box__row--discount' },
-              h('span', null, 'Скидка за комплект (от 3 шт.):'),
+              h('span', null, 'Скидка по промокоду / комплекту:'),
               h('strong', null, '−' + store.formatPrice(calc.discount))
             ) : null,
             h('div', { className: 'calc-box__total' },
@@ -872,7 +1167,7 @@
         ),
 
         h('div', { className: 'carousel-controls-row' },
-          h('div', { className: 'carousel-dots' },
+          h('div', { className: 'carousel-dots', role: 'group', 'aria-label': 'Переключение отзывов' },
             reviews.map(function (r, idx) {
               return h('button', {
                 key: r.id,
@@ -937,10 +1232,10 @@
 
     return h('div', { className: 'surface-card contacts-feedback-box' },
       h('div', null,
-        h('span', { className: 'eyebrow-tag' }, 'Обратная связь'),
-        h('h2', { className: 'section-h2' }, 'Остались вопросы по наличию или характеристикам?'),
+        h('span', { className: 'eyebrow-tag' }, 'Прямая связь с консультантом'),
+        h('h2', { className: 'section-h2' }, 'Остались вопросы по наличию или совместимости?'),
         h('p', { className: 'muted-note' },
-          'Оставьте свой вопрос или контакт — специалист магазина оперативно проверит товар на складе и свяжется с вами.'
+          'Напишите вопрос здесь — он сразу откроется в диалоге с онлайн-консультантом в левом нижнем углу.'
         )
       ),
       h('form', {
@@ -969,10 +1264,10 @@
           onChange: function (e) { setText(e.target.value); },
           placeholder: 'Напишите модель устройства или ваш вопрос...'
         }),
-        h('button', { type: 'submit', className: 'btn-volt btn-volt--primary' }, 'Отправить запрос')
+        h('button', { type: 'submit', className: 'btn-volt btn-volt--primary' }, 'Написать консультанту')
       ),
       sent ? h('p', { className: 'status-banner status-banner--success', role: 'status' },
-        'Спасибо! Ваше обращение принято — менеджер магазина ответит вам в ближайшее время.'
+        'Сообщение передано онлайн-консультанту!'
       ) : null
     );
   }
@@ -998,6 +1293,11 @@
     var homeFeaturedEl = document.getElementById('react-home-featured');
     if (homeFeaturedEl) {
       ReactDOM.createRoot(homeFeaturedEl).render(h(HomeFeaturedApp, null));
+    }
+
+    var setupBuilderEl = document.getElementById('react-setup-builder');
+    if (setupBuilderEl) {
+      ReactDOM.createRoot(setupBuilderEl).render(h(SetupBuilderApp, null));
     }
 
     var catalogEl = document.getElementById('react-catalog-app');
@@ -1030,6 +1330,12 @@
     document.querySelectorAll('[data-open-quick-order]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         window.VoltStore.openQuickOrder(btn.getAttribute('data-open-quick-order') || 'keyboard');
+      });
+    });
+
+    document.querySelectorAll('[data-open-compare]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        window.VoltStore.openCompareModal();
       });
     });
   }

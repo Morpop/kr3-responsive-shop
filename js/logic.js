@@ -1,19 +1,16 @@
 (function () {
   'use strict';
 
-  /*
-    Флаги отложенных фич для быстрой демонстрации доработок:
-    - consultantChat: переключить в true, чтобы мгновенно вернуть виджет чата слева внизу
-    - promoCodes: переключить в true, чтобы вернуть блок промокодов в калькуляторе
-  */
   var FEATURES = {
-    consultantChat: false,
-    promoCodes: false
+    consultantChat: true,
+    promoCodes: true
   };
 
   var STORAGE_KEYS = {
     theme: 'goldanabalke-theme',
     favorites: 'goldanabalke-favorites',
+    cart: 'goldanabalke-cart',
+    compare: 'goldanabalke-compare',
     profile: 'goldanabalke-profile',
     orders: 'goldanabalke-orders',
     chat: 'goldanabalke-chat',
@@ -34,10 +31,13 @@
       inStock: true,
       rating: '4,9',
       warranty: '24 месяца',
+      connection: 'Bluetooth 5.2 / 2.4 ГГц / USB-C',
+      weight: '820 г (алюминий)',
       imageBase: 'prod-keyboard',
       imageAlt: 'Беспроводная компактная клавиатура в алюминиевом корпусе на рабочем столе',
       summary: 'Алюминиевый корпус, тихие линейные переключатели Hot-Swap, подключение по Bluetooth 5.2, радиоканалу 2.4 ГГц и USB-C.',
       description: 'Компактная беспроводная клавиатура формата 75% создана для ежедневной работы с текстом, программирования и динамичных игр. Многослойная шумоизоляция корпуса гасит резонанс при быстрой печати, а аккумулятор 4000 мА·ч держит заряд до трёх недель.',
+      quizTags: ['work', 'gaming', 'wireless'],
       specs: [
         ['Категория', 'Беспроводные механические клавиатуры'],
         ['Форм-фактор', '75% (84 клавиши + функциональный ряд)'],
@@ -62,10 +62,13 @@
       inStock: true,
       rating: '4,9',
       warranty: '24 месяца',
+      connection: 'Радиоканал 2.4 ГГц / USB-C',
+      weight: '54 г',
       imageBase: 'prod-mouse',
       imageAlt: 'Белая эргономичная беспроводная компьютерная мышь на светлом столе',
       summary: 'Вес всего 54 грамма, оптический сенсор 26 000 DPI без срывов, тефлоновые глайды и до 95 часов автономной работы.',
       description: 'Симметричная беспроводная мышь с минимальной задержкой отклика 1 мс и оптическими микропереключателями. Подходит как для многочасовой работы в графических и инженерных пакетах, так и для соревновательных игр.',
+      quizTags: ['gaming', 'work', 'wireless'],
       specs: [
         ['Категория', 'Беспроводные игровые и рабочие мыши'],
         ['Сенсор', 'Оптический PixArt PAW3395 (до 26 000 DPI)'],
@@ -90,10 +93,13 @@
       inStock: true,
       rating: '5,0',
       warranty: '24 месяца',
+      connection: 'Bluetooth 5.3 / USB-C / 3.5 мм',
+      weight: '265 г',
       imageBase: 'prod-headset',
       imageAlt: 'Студийные полноразмерные беспроводные наушники чёрного цвета с мягкими амбушюрами',
       summary: 'Гибридное активное шумоподавление до 42 дБ, 40-мм драйверы высокого разрешения, режим прозрачности и 50 часов музыки.',
       description: 'Полноразмерные наушники с глубокой сценой и интеллектуальным шумоподавлением позволяют полностью сосредоточиться на задачах и музыке в офисе, дома или в дороге. Мягкие амбушюры с эффектом памяти не создают давления при длительном ношении.',
+      quizTags: ['audio', 'work', 'wireless'],
       specs: [
         ['Категория', 'Беспроводные наушники с активным шумоподавлением'],
         ['Излучатели', 'Динамические 40 мм с титановым напылением'],
@@ -118,10 +124,13 @@
       inStock: true,
       rating: '4,8',
       warranty: '24 месяца',
+      connection: 'USB-C и балансный XLR',
+      weight: '610 г (металл)',
       imageBase: 'prod-mic',
       imageAlt: 'Чёрный динамический студийный микрофон на настольном пантографе',
       summary: 'Динамический капсюль радиовещательного класса, двойной интерфейс USB-C и XLR, встроенный поп-фильтр и выход на наушники.',
       description: 'Кардиоидный динамический микрофон отсекает эхо помещения и шум клавиш, передавая плотный чистый голос на рабочих видеовстречах, записи подкастов и прямых эфирах. Подключается напрямую к компьютеру по USB-C без внешней звуковой карты.',
+      quizTags: ['audio', 'studio'],
       specs: [
         ['Категория', 'Динамические микрофоны для стриминга и подкастов'],
         ['Диаграмма направленности', 'Кардиоидная (отсечение фонового шума)'],
@@ -146,10 +155,13 @@
       inStock: true,
       rating: '5,0',
       warranty: '36 месяцев',
+      connection: 'USB-C 90W / HDMI 2.1 / DP 1.4',
+      weight: '5,8 кг с подставкой',
       imageBase: 'prod-monitor',
       imageAlt: 'Широкоформатный монитор с тонкими рамками на минималистичном светлом столе',
       summary: 'Кристальная чёткость шрифтов 4K UHD, заводская калибровка 99% sRGB, зарядка ноутбука по одному кабелю USB-C до 90 Вт.',
       description: '27-дюймовый IPS-монитор превращает рабочий стол в полноценную станцию: один кабель USB-C передаёт видеосигнал 4K, подключает периферию через встроенный USB-хаб и одновременно питает ноутбук мощностью до 90 Вт.',
+      quizTags: ['work', 'studio'],
       specs: [
         ['Категория', 'Профессиональные 4K-мониторы'],
         ['Диагональ и матрица', '27 дюймов, IPS с антибликовым покрытием'],
@@ -174,10 +186,13 @@
       inStock: false,
       rating: '4,9',
       warranty: '24 месяца',
+      connection: 'Wi-Fi 6E / Bluetooth 5.3 / USB4',
+      weight: '1,18 кг',
       imageBase: 'prod-webcam',
       imageAlt: 'Тонкий компактный ультрабук на светлом рабочем столе рядом с блокнотом и очками',
       summary: 'Вес 1,18 кг, экран 14" 2.8K OLED 120 Гц, 16 ГБ быстрой памяти и до 14 часов автономной работы в дороге и офисе.',
       description: 'Лёгкий металлический ультрабук мгновенно выходит из режима сна и уверенно справляется с многозадачностью, обработкой графики, виртуализацией и проектами любой сложности без шума охлаждения.',
+      quizTags: ['work', 'wireless'],
       specs: [
         ['Категория', 'Компактные металлические ультрабуки'],
         ['Экран', '14" OLED, 2880 × 1800, 120 Гц, яркость 500 нит'],
@@ -192,8 +207,9 @@
   ];
 
   var PROMO_CODES = {
-    GOLD10: { code: 'GOLD10', type: 'percent', value: 10, label: 'Скидка -10% на заказ' },
-    SETUP3000: { code: 'SETUP3000', type: 'fixed', value: 3000, label: 'Выгода -3 000 ₽ на комплект' }
+    GOLD10: { code: 'GOLD10', type: 'percent', value: 10, label: 'Скидка −10% по коду GOLD10' },
+    TECH15: { code: 'TECH15', type: 'percent', value: 15, label: 'Скидка −15% по коду TECH15' },
+    SETUP3000: { code: 'SETUP3000', type: 'fixed', value: 3000, label: 'Выгода −3 000 ₽ на комплект' }
   };
 
   var REVIEWS = [
@@ -226,16 +242,16 @@
       a: 'Да! В нашем флагманском магазине GOLDAnaBAlKE на проспекте Вернадского, 78 открыта демо-зона со стендами переключателей, мышей, микрофонов и 4K-мониторов.'
     },
     {
+      q: 'Как работают промокоды и скидка в Конфигураторе сетапа?',
+      a: 'При сборке комплекта в Конфигураторе сетапа автоматически начисляется выгода 10%, а в Корзине и Калькуляторе заказа можно применить коды GOLD10, TECH15 или SETUP3000.'
+    },
+    {
       q: 'Как работает официальная гарантия от магазина?',
       a: 'При любом заводском браке в течение гарантийного срока (от 24 до 36 месяцев) мы бесплатно меняем устройство на новое или проводим экспресс-диагностику за 24 часа в собственном сервисном центре.'
     },
     {
-      q: 'Как быстро можно забрать интернет-заказ самовывозом?',
-      a: 'Все товары со статусом «В наличии» резервируются за вами сразу после оформления заявки и готовы к выдаче в магазине через 30 минут.'
-    },
-    {
-      q: 'Где посмотреть мои избранные товары и оформленные заказы?',
-      a: 'Нажмите кнопку профиля или иконку сердечка в верхней панели сайта: в Личном кабинете сохраняются ваши контактные данные, избранные устройства и вся история заказов.'
+      q: 'Где посмотреть сравнение моделей, корзину и оформленные заказы?',
+      a: 'В верхней шапке сайта расположены быстрые кнопки Сравнения характеристик (до 3 устройств), Корзины и Личного кабинета покупателя.'
     }
   ];
 
@@ -260,9 +276,13 @@
       id: 'welcome-1',
       sender: 'bot',
       time: 'Сейчас',
-      text: 'Здравствуйте! Я онлайн-консультант магазина GOLDAnaBAlKE. Помогу подобрать технику, проверить наличие в магазине и подсказать условия доставки.'
+      text: 'Здравствуйте! Я Алексей, онлайн-консультант магазина GOLDAnaBAlKE. Помогу сравнить модели, собрать сетап со скидкой 10% или подскажу рабочий промокод.'
     }
   ];
+
+  var externalCatalog = window.GOLDA_DATA && Array.isArray(window.GOLDA_DATA.products) && window.GOLDA_DATA.products.length
+    ? window.GOLDA_DATA.products
+    : PRODUCTS;
 
   function safeRead(key, fallback) {
     try {
@@ -290,6 +310,8 @@
   var uiModalState = {
     cabinetOpen: false,
     cabinetTab: 'profile',
+    cartOpen: false,
+    compareOpen: false,
     quickOrderProduct: null,
     chatOpen: false
   };
@@ -311,6 +333,13 @@
         return item !== fn;
       });
     };
+  }
+
+  function getProductById(id) {
+    for (var i = 0; i < externalCatalog.length; i += 1) {
+      if (externalCatalog[i].id === id) return externalCatalog[i];
+    }
+    return null;
   }
 
   function getTheme() {
@@ -349,6 +378,183 @@
     safeWrite(STORAGE_KEYS.favorites, next);
     emitChange();
     return next;
+  }
+
+  /* Cart Logic */
+  function getCart() {
+    var list = safeRead(STORAGE_KEYS.cart, [{ productId: 'keyboard', qty: 1 }]);
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (entry) {
+      return entry && getProductById(entry.productId) && entry.qty > 0;
+    });
+  }
+
+  function getCartCount() {
+    return getCart().reduce(function (acc, item) {
+      return acc + (Number(item.qty) || 0);
+    }, 0);
+  }
+
+  function addToCart(productId, addQty) {
+    var prod = getProductById(productId);
+    if (!prod || !prod.inStock) return getCart();
+    var delta = Math.max(1, Number(addQty) || 1);
+    var current = getCart();
+    var found = false;
+    var next = current.map(function (entry) {
+      if (entry.productId === productId) {
+        found = true;
+        return { productId: productId, qty: Math.min(20, entry.qty + delta) };
+      }
+      return entry;
+    });
+    if (!found) {
+      next.push({ productId: productId, qty: delta });
+    }
+    safeWrite(STORAGE_KEYS.cart, next);
+    emitChange();
+    return next;
+  }
+
+  function addBundleToCart(productIds) {
+    var current = getCart().slice();
+    (productIds || []).forEach(function (pid) {
+      var prod = getProductById(pid);
+      if (!prod || !prod.inStock) return;
+      var idx = -1;
+      for (var i = 0; i < current.length; i += 1) {
+        if (current[i].productId === pid) {
+          idx = i;
+          break;
+        }
+      }
+      if (idx >= 0) {
+        current[idx] = { productId: pid, qty: Math.min(20, current[idx].qty + 1) };
+      } else {
+        current.push({ productId: pid, qty: 1 });
+      }
+    });
+    safeWrite(STORAGE_KEYS.cart, current);
+    uiModalState.cartOpen = true;
+    emitChange();
+    return current;
+  }
+
+  function updateCartQty(productId, delta) {
+    var next = getCart()
+      .map(function (entry) {
+        if (entry.productId !== productId) return entry;
+        return { productId: productId, qty: entry.qty + delta };
+      })
+      .filter(function (entry) { return entry.qty > 0; });
+    safeWrite(STORAGE_KEYS.cart, next);
+    emitChange();
+    return next;
+  }
+
+  function removeFromCart(productId) {
+    var next = getCart().filter(function (entry) { return entry.productId !== productId; });
+    safeWrite(STORAGE_KEYS.cart, next);
+    emitChange();
+    return next;
+  }
+
+  function clearCart() {
+    safeWrite(STORAGE_KEYS.cart, []);
+    emitChange();
+  }
+
+  function calculateCartTotals(promoCode) {
+    var items = getCart().map(function (entry) {
+      var prod = getProductById(entry.productId);
+      return {
+        product: prod,
+        qty: entry.qty,
+        lineTotal: prod.price * entry.qty
+      };
+    });
+    var subtotal = items.reduce(function (sum, it) { return sum + it.lineTotal; }, 0);
+    var totalUnits = items.reduce(function (sum, it) { return sum + it.qty; }, 0);
+
+    var bundleDiscount = items.length >= 2 || totalUnits >= 3 ? Math.round(subtotal * 0.10) : 0;
+    var promoDiscount = 0;
+    var promoObj = null;
+
+    if (FEATURES.promoCodes && promoCode) {
+      var clean = String(promoCode).trim().toUpperCase();
+      promoObj = PROMO_CODES[clean] || null;
+      if (promoObj) {
+        if (promoObj.type === 'percent') {
+          promoDiscount = Math.round((subtotal - bundleDiscount) * (promoObj.value / 100));
+        } else if (promoObj.type === 'fixed') {
+          promoDiscount = promoObj.value;
+        }
+      }
+    }
+
+    var discount = Math.min(bundleDiscount + promoDiscount, Math.round(subtotal * 0.45));
+    var total = Math.max(0, subtotal - discount);
+
+    return {
+      items: items,
+      subtotal: subtotal,
+      discount: discount,
+      total: total,
+      promoApplied: promoObj,
+      bundleApplied: bundleDiscount > 0
+    };
+  }
+
+  /* Compare Logic (up to 3 items) */
+  function getCompare() {
+    var list = safeRead(STORAGE_KEYS.compare, ['keyboard', 'mouse']);
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (id) { return Boolean(getProductById(id)); }).slice(0, 3);
+  }
+
+  function toggleCompare(productId) {
+    var current = getCompare();
+    var next;
+    if (current.indexOf(productId) >= 0) {
+      next = current.filter(function (id) { return id !== productId; });
+    } else {
+      next = current.length >= 3 ? current.slice(1).concat([productId]) : current.concat([productId]);
+    }
+    safeWrite(STORAGE_KEYS.compare, next);
+    emitChange();
+    return next;
+  }
+
+  function clearCompare() {
+    safeWrite(STORAGE_KEYS.compare, []);
+    emitChange();
+  }
+
+  /* Quiz Recommendation Logic */
+  function recommendByQuiz(answers) {
+    var goal = answers.goal || 'work';
+    var format = answers.format || 'wireless';
+    var budget = answers.budget || 'any';
+    var maxBudget = budget === 'low' ? 10000 : (budget === 'mid' ? 20000 : Infinity);
+
+    var scored = externalCatalog
+      .filter(function (p) { return p.inStock && p.price <= maxBudget; })
+      .map(function (p) {
+        var score = 0;
+        var tags = p.quizTags || [];
+        if (tags.indexOf(goal) >= 0) score += 4;
+        if (tags.indexOf(format) >= 0) score += 3;
+        if (goal === 'audio' && p.category === 'audio') score += 3;
+        if (goal === 'gaming' && p.category === 'peripherals') score += 2;
+        if (goal === 'work' && (p.id === 'keyboard' || p.id === 'monitor')) score += 2;
+        return { product: p, score: score };
+      })
+      .sort(function (a, b) { return b.score - a.score; });
+
+    if (scored.length === 0) {
+      return externalCatalog.filter(function (p) { return p.inStock; }).slice(0, 2);
+    }
+    return scored.slice(0, 2).map(function (entry) { return entry.product; });
   }
 
   function getProfile() {
@@ -397,7 +603,7 @@
   }
 
   function calculateOrder(params) {
-    var product = getProductById(params.productId) || PRODUCTS[0];
+    var product = getProductById(params.productId) || externalCatalog[0];
     var qty = Math.max(1, Math.min(20, Number(params.quantity) || 1));
     var base = product.price * qty;
 
@@ -426,7 +632,7 @@
       }
     }
 
-    discount = Math.min(discount, Math.round(subtotal * 0.4));
+    discount = Math.min(discount, Math.round(subtotal * 0.45));
     var total = Math.max(0, subtotal - discount);
 
     return {
@@ -440,13 +646,6 @@
     };
   }
 
-  function getProductById(id) {
-    for (var i = 0; i < PRODUCTS.length; i += 1) {
-      if (PRODUCTS[i].id === id) return PRODUCTS[i];
-    }
-    return null;
-  }
-
   function getChatMessages() {
     var msgs = safeRead(STORAGE_KEYS.chat, DEFAULT_CHAT);
     return Array.isArray(msgs) && msgs.length ? msgs : DEFAULT_CHAT;
@@ -454,11 +653,17 @@
 
   function buildConsultantReply(text) {
     var q = String(text || '').toLowerCase();
+    if (q.indexOf('промо') >= 0 || q.indexOf('скид') >= 0 || q.indexOf('код') >= 0) {
+      return 'В Корзине и Калькуляторе действуют промокоды GOLD10 (−10%), TECH15 (−15%) и SETUP3000 (−3 000 ₽), а в Конфигураторе сетапа на главной автоматически считается выгода 10% за комплект!';
+    }
     if (q.indexOf('клавиатур') >= 0 || q.indexOf('печат') >= 0) {
       return 'Рекомендую Key Pro 75% (8 900 ₽): тихие линейные свитчи с шумоизоляцией, алюминиевый корпус и работа по Bluetooth, 2.4 ГГц и USB-C.';
     }
     if (q.indexOf('мыш') >= 0 || q.indexOf('игр') >= 0) {
       return 'Беспроводная Pulse Air Wireless весит всего 54 г и держит заряд до 95 часов — сейчас доступна по спеццене 5 400 ₽.';
+    }
+    if (q.indexOf('сравн') >= 0 || q.indexOf('выбрат') >= 0 || q.indexOf('подбор') >= 0) {
+      return 'Нажмите иконку сравнения на карточках товаров, чтобы сопоставить характеристики в таблице, или пройдите быстрый квиз из 3 вопросов в Каталоге!';
     }
     if (q.indexOf('достав') >= 0 || q.indexOf('адрес') >= 0 || q.indexOf('забрат') >= 0 || q.indexOf('магазин') >= 0) {
       return 'Самовывоз из магазина на пр-те Вернадского, 78 бесплатный уже через 30 минут после заявки! Также работает курьерская и экспресс-доставка по Москве.';
@@ -466,7 +671,7 @@
     if (q.indexOf('гарант') >= 0 || q.indexOf('возврат') >= 0) {
       return 'На всю технику GOLDAnaBAlKE действует официальная гарантия от 2 до 3 лет с быстрой заменой устройства в нашем сервисном центре.';
     }
-    return 'Все актуальные модели в наличии можно протестировать в магазине на пр-те Вернадского, 78, добавить в «Избранное» или рассчитать в калькуляторе заказа. Подсказать устройство под ваш бюджет?';
+    return 'Все актуальные модели в наличии можно протестировать в магазине на пр-те Вернадского, 78, добавить в Корзину или сравнить бок-о-бок. Подсказать устройство под ваш бюджет?';
   }
 
   function pushChatMessage(sender, text) {
@@ -508,6 +713,8 @@
 
   function openCabinet(tab) {
     uiModalState.cabinetOpen = true;
+    uiModalState.cartOpen = false;
+    uiModalState.compareOpen = false;
     uiModalState.cabinetTab = tab || 'profile';
     emitChange();
   }
@@ -517,8 +724,32 @@
     emitChange();
   }
 
+  function openCart() {
+    uiModalState.cartOpen = true;
+    uiModalState.cabinetOpen = false;
+    uiModalState.compareOpen = false;
+    emitChange();
+  }
+
+  function closeCart() {
+    uiModalState.cartOpen = false;
+    emitChange();
+  }
+
+  function openCompareModal() {
+    uiModalState.compareOpen = true;
+    uiModalState.cartOpen = false;
+    uiModalState.cabinetOpen = false;
+    emitChange();
+  }
+
+  function closeCompareModal() {
+    uiModalState.compareOpen = false;
+    emitChange();
+  }
+
   function openQuickOrder(productId) {
-    uiModalState.quickOrderProduct = getProductById(productId) || PRODUCTS[0];
+    uiModalState.quickOrderProduct = getProductById(productId) || externalCatalog[0];
     emitChange();
   }
 
@@ -535,7 +766,7 @@
 
   window.VoltStore = {
     FEATURES: FEATURES,
-    PRODUCTS: PRODUCTS,
+    PRODUCTS: externalCatalog,
     PROMO_CODES: PROMO_CODES,
     REVIEWS: REVIEWS,
     FAQ_ITEMS: FAQ_ITEMS,
@@ -547,6 +778,18 @@
     toggleTheme: toggleTheme,
     getFavorites: getFavorites,
     toggleFavorite: toggleFavorite,
+    getCart: getCart,
+    getCartCount: getCartCount,
+    addToCart: addToCart,
+    addBundleToCart: addBundleToCart,
+    updateCartQty: updateCartQty,
+    removeFromCart: removeFromCart,
+    clearCart: clearCart,
+    calculateCartTotals: calculateCartTotals,
+    getCompare: getCompare,
+    toggleCompare: toggleCompare,
+    clearCompare: clearCompare,
+    recommendByQuiz: recommendByQuiz,
     getProfile: getProfile,
     saveProfile: saveProfile,
     getOrders: getOrders,
@@ -562,6 +805,10 @@
     getUIState: getUIState,
     openCabinet: openCabinet,
     closeCabinet: closeCabinet,
+    openCart: openCart,
+    closeCart: closeCart,
+    openCompareModal: openCompareModal,
+    closeCompareModal: closeCompareModal,
     openQuickOrder: openQuickOrder,
     closeQuickOrder: closeQuickOrder,
     setChatOpen: setChatOpen

@@ -53,6 +53,19 @@
 }
 
 @media (min-width: 768px) {
+  .quiz-banner {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .quiz-options-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .quiz-results-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .topbar__inner {
     flex-direction: row;
     align-items: center;
@@ -131,6 +144,11 @@
     margin: 0;
     padding: 0;
     border-top: none;
+  }
+
+  .setup-builder__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(320px, 5fr);
+    gap: 28px;
   }
 
   .hero-grid {
