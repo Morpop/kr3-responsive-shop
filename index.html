@@ -6,8 +6,8 @@
   <meta name="description" content="GOLDAnaBAlKE — розничный магазин компьютерной техники, механических клавиатур, беспроводных мышей, аудиоустройств и мониторов с официальной гарантией.">
   <title>GOLDAnaBAlKE — Магазин компьютерной техники и периферии</title>
   <script>document.documentElement.dataset.theme=localStorage.getItem('goldanabalke-theme')||'light';</script>
-  <link rel="stylesheet" href="css/style.css?v=5">
-  <link rel="stylesheet" href="css/responsive.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/responsive.css?v=6">
 </head>
 <body data-page="home">
   <a class="skip-link" href="#main-content">Перейти к основному содержимому</a>
@@ -26,7 +26,7 @@
             </p>
             <div class="hero-cta-row">
               <a class="btn-volt btn-volt--primary btn-volt--lg" href="catalog.html">Перейти в каталог</a>
-              <button class="btn-volt btn-volt--ghost-light btn-volt--lg" type="button" data-open-quick-order="keyboard">Быстрый заказ</button>
+              <button class="btn-volt btn-volt--ghost-light btn-volt--lg" type="button" data-open-compare="true">Сравнить модели</button>
             </div>
           </div>
 
@@ -101,14 +101,26 @@
       <div id="react-home-featured"></div>
     </section>
 
+    <section class="container section-block" aria-labelledby="builder-title">
+      <div class="section-header-split">
+        <div>
+          <span class="eyebrow-tag">Интерактивный конструктор</span>
+          <h2 class="section-h2" id="builder-title">Конфигуратор рабочего сетапа с выгодой 10%</h2>
+        </div>
+        <a class="text-arrow-link" href="catalog.html">Пройти подбор за 3 вопроса</a>
+      </div>
+
+      <div id="react-setup-builder"></div>
+    </section>
+
     <section class="container section-block section-block--last" aria-labelledby="cta-calc-title">
       <div class="cta-strip">
         <div>
-          <h2 class="section-h2" id="cta-calc-title">Соберите комплект с удобным способом доставки</h2>
-          <p class="muted-note">В калькуляторе заказа можно выбрать устройства, расширенную гарантию, самовывоз из магазина или курьерскую доставку.</p>
+          <h2 class="section-h2" id="cta-calc-title">Промокоды и калькулятор расширенной комплектации</h2>
+          <p class="muted-note">Используйте коды GOLD10 (−10%), TECH15 (−15%) или SETUP3000 (−3 000 ₽) в Корзине и Калькуляторе заказа.</p>
         </div>
         <div class="cta-strip__btns">
-          <a class="btn-volt btn-volt--primary" href="order.html">Оформить заказ</a>
+          <a class="btn-volt btn-volt--primary" href="order.html">Открыть калькулятор</a>
           <a class="btn-volt btn-volt--outline" href="contacts.html">Адреса магазинов</a>
         </div>
       </div>
@@ -120,8 +132,8 @@
 
   <script src="js/vendor/react.production.min.js"></script>
   <script src="js/vendor/react-dom.production.min.js"></script>
-  <script src="js/logic.js?v=5"></script>
-  <script src="js/components-shell.js?v=5"></script>
-  <script src="js/components-pages.js?v=5"></script>
+  <script src="js/logic.js?v=6"></script>
+  <script src="js/components-shell.js?v=6"></script>
+  <script src="js/components-pages.js?v=6"></script>
 </body>
 </html>
